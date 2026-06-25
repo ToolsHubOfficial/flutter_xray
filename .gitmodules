@@ -1,0 +1,3 @@
+[submodule "libXray"]
+	path = libXray
+	url = git@github.com:XTLS/libXray.git
