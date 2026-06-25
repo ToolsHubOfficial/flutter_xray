@@ -13,14 +13,14 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  String _versionResult = 'نتیجه اینجا نشون داده میشه';
+  String _versionResult = 'Xray Version: -';
 
   Future<void> _getVersion() async {
     try {
       final version = await Xray.xrayVersion();
       setState(() => _versionResult = 'Xray Version: ${version.data}');
     } catch (e) {
-      setState(() => _versionResult = 'خطا: $e');
+      setState(() => _versionResult = 'Error: $e');
     }
   }
 
