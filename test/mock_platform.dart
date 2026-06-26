@@ -37,6 +37,11 @@ class MockFlutterXrayPlatform
   String? ping(String base64) => '{"success":true,"data":626}';
 
   @override
+  String? queryStats(String base64Text) {
+    throw UnimplementedError();
+  }
+
+  @override
   String? testXray(String base64) => '{"success":true}';
 
   @override

@@ -123,6 +123,14 @@ class MethodChannelFlutterXray extends FlutterXrayPlatform {
   }
 
   @override
+  String? queryStats(String base64Text) {
+    return using((arena) {
+      final ptr = _bindings.CGoQueryStats(_toCharPtr(base64Text, arena));
+      return _parseResult(ptr);
+    });
+  }
+
+  @override
   String? testXray(String base64Text) {
     return using((arena) {
       final ptr = _bindings.CGoTestXray(_toCharPtr(base64Text, arena));

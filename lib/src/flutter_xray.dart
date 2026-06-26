@@ -167,6 +167,21 @@ class Xray {
     });
   }
 
+  /// Queries inbound and outbound traffic statistics.
+  ///
+  /// [server] is the metrics server URL, for example:
+  /// `http://127.0.0.1:49227/debug/vars`.
+  static Future<XrayResponse<Map<String, dynamic>>> queryStats({
+    required String server,
+  }) async {
+    return await Isolate.run(() {
+      return XrayResponse.fromJson(
+        FlutterXrayPlatform.instance.queryStats(_toBase64(server)),
+        (json) => Map<String, dynamic>.from(json),
+      );
+    });
+  }
+
   /// Validates Xray configuration without fully running the engine.
   ///
   /// [datDir] path to geo database directory

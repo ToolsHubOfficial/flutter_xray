@@ -59,6 +59,10 @@ abstract class FlutterXrayPlatform extends PlatformInterface {
     throw UnimplementedError('ping() has not been implemented.');
   }
 
+  String? queryStats(String base64Text){
+    throw UnimplementedError('queryStats() has not been implemented.');
+  }
+
   String? testXray(String base64Text) {
     throw UnimplementedError('testXray() has not been implemented.');
   }

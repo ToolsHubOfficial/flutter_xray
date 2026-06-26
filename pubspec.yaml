@@ -25,7 +25,7 @@ ffigen:
   output: lib/src/gen/libxray_generated_bindings.dart
   headers:
     entry-points:
-      - ffi/libXray.h
+      - libXray/windows_dll/libXray.h
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

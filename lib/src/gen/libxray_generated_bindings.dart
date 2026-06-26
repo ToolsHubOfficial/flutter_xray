@@ -792,6 +792,21 @@ class LibXrayBindings {
         ffi.Pointer<ffi.Char> Function(ffi.Pointer<ffi.Char>)
       >();
 
+  ffi.Pointer<ffi.Char> CGoQueryStats(ffi.Pointer<ffi.Char> base64Text) {
+    return _CGoQueryStats(base64Text);
+  }
+
+  late final _CGoQueryStatsPtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.Pointer<ffi.Char> Function(ffi.Pointer<ffi.Char>)
+        >
+      >('CGoQueryStats');
+  late final _CGoQueryStats =
+      _CGoQueryStatsPtr.asFunction<
+        ffi.Pointer<ffi.Char> Function(ffi.Pointer<ffi.Char>)
+      >();
+
   ffi.Pointer<ffi.Char> CGoTestXray(ffi.Pointer<ffi.Char> base64Text) {
     return _CGoTestXray(base64Text);
   }
