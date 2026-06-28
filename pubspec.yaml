@@ -47,6 +47,8 @@ flutter:
       android:
         package: com.example.flutter_xray
         pluginClass: FlutterXrayPlugin
+      linux:
+        pluginClass: FlutterXrayPlugin
       windows:
         pluginClass: FlutterXrayPluginCApi
 
