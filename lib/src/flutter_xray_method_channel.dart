@@ -1,43 +1,12 @@
 import 'dart:convert';
-import 'dart:ffi';
-import 'dart:io';
-import 'package:ffi/ffi.dart';
-import 'flutter_xray_platform_interface.dart';
-import './gen/libxray_generated_bindings.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_xray/src/platform/flutter_xray_method_channel_platform.dart';
 
-class MethodChannelFlutterXray extends FlutterXrayPlatform {
-  late final LibXrayBindings _bindings;
+class FlutterXrayMethodChannel extends FlutterXrayMethodChannelPlatform {
+  static const MethodChannel _channel = MethodChannel('flutter_xray');
 
-  MethodChannelFlutterXray() {
-    final DynamicLibrary lib = _loadLibrary();
-    _bindings = LibXrayBindings(lib);
-  }
-
-  DynamicLibrary _loadLibrary() {
-    if (Platform.isWindows) {
-      return DynamicLibrary.open('libxray.dll');
-    } else if (Platform.isLinux) {
-      return DynamicLibrary.open('libxray.so');
-    } else if (Platform.isMacOS) {
-      return DynamicLibrary.open('libxray.dylib');
-    } else if (Platform.isAndroid) {
-      return DynamicLibrary.open('libxray.so');
-    } else if (Platform.isIOS) {
-      return DynamicLibrary.process();
-    }
-    throw UnsupportedError(
-      'Platform not supported: ${Platform.operatingSystem}',
-    );
-  }
-
-  // helper: String → Pointer<Char>
-  Pointer<Char> _toCharPtr(String text, Allocator allocator) =>
-      text.toNativeUtf8(allocator: allocator).cast<Char>();
-
-  // helper: Pointer<Char> → String
-  String? _parseResult(Pointer<Char> ptr) {
-    if (ptr == nullptr) return null;
-    final raw = ptr.cast<Utf8>().toDartString();
+  String? _parseResult(String? raw) {
+    if (raw == null || raw.isEmpty) return null;
     try {
       return utf8.decode(base64Decode(raw));
     } catch (_) {
@@ -45,118 +14,98 @@ class MethodChannelFlutterXray extends FlutterXrayPlatform {
     }
   }
 
-  @override
-  void setTunFd(int fd) {
-    _bindings.CGoSetTunFd(fd);
+  Future<String?> _invokeMethod(
+    String method, [
+    Map<String, dynamic>? args,
+  ]) async {
+    final raw = await _channel.invokeMethod<String>(method, args);
+    return _parseResult(raw);
+  }
+
+  Future<String?> _call(String method, Map<String, dynamic>? args) {
+    return _invokeMethod(method, args);
+  }
+
+  Future<String?> _callNoArgs(String method) {
+    return _invokeMethod(method);
+  }
+
+  Future<void> _callVoid(String method, Map<String, dynamic>? args) {
+    return _invokeMethod(method, args);
   }
 
   @override
-  String? initDns(String base64Text) {
-    return using((arena) {
-      final ptr = _bindings.CGoInitDns(_toCharPtr(base64Text, arena));
-      return _parseResult(ptr);
-    });
+  Future<void> setTunFd(int fd) {
+    return _callVoid('setTunFd', {'fd': fd});
   }
 
   @override
-  String? resetDns() {
-    final ptr = _bindings.CGoResetDns();
-    return _parseResult(ptr);
+  Future<String?> initDns(String base64Text) {
+    return _call('initDns', {'base64Text': base64Text});
   }
 
   @override
-  String? runXrayFromJSON(String base64Text) {
-    return using((arena) {
-      final ptr = _bindings.CGoRunXrayFromJSON(_toCharPtr(base64Text, arena));
-      return _parseResult(ptr);
-    });
+  Future<String?> resetDns() async {
+    return _callNoArgs("resetDns");
   }
 
   @override
-  String? getFreePorts(int count) {
-    final ptr = _bindings.CGoGetFreePorts(count);
-    return _parseResult(ptr);
+  Future<String?> runXrayFromJSON(String base64Text) {
+    return _call("runXrayFromJSON", {'base64Text': base64Text});
   }
 
   @override
-  String? convertShareLinksToXrayJson(String base64Text) {
-    return using((arena) {
-      final ptr = _bindings.CGoConvertShareLinksToXrayJson(
-        _toCharPtr(base64Text, arena),
-      );
-      return _parseResult(ptr);
-    });
+  Future<String?> getFreePorts(int count) {
+    return _call("getFreePorts", {'count': count});
   }
 
   @override
-  String? convertXrayJsonToShareLinks(String base64Text) {
-    return using((arena) {
-      final ptr = _bindings.CGOConvertXrayJsonToShareLinks(
-        _toCharPtr(base64Text, arena),
-      );
-      return _parseResult(ptr);
-    });
+  Future<String?> convertShareLinksToXrayJson(String base64Text) {
+    return _call("convertShareLinksToXrayJson", {'base64Text': base64Text});
   }
 
   @override
-  String? countGeoData(String base64Text) {
-    return using((arena) {
-      final ptr = _bindings.CGoCountGeoData(_toCharPtr(base64Text, arena));
-      return _parseResult(ptr);
-    });
+  Future<String?> convertXrayJsonToShareLinks(String base64Text) {
+    return _call("convertXrayJsonToShareLinks", {'base64Text': base64Text});
   }
 
   @override
-  String? readGeoFiles(String base64Text) {
-    return using((arena) {
-      final ptr = _bindings.CGoReadGeoFiles(_toCharPtr(base64Text, arena));
-      return _parseResult(ptr);
-    });
+  Future<String?> countGeoData(String base64Text) {
+    return _call("countGeoData", {'base64Text': base64Text});
   }
 
   @override
-  String? ping(String base64Text) {
-    return using((arena) {
-      final ptr = _bindings.CGoPing(_toCharPtr(base64Text, arena));
-      return _parseResult(ptr);
-    });
+  Future<String?> readGeoFiles(String base64Text) {
+    return _call('readGeoFiles', {'base64Text': base64Text});
   }
 
   @override
-  String? queryStats(String base64Text) {
-    return using((arena) {
-      final ptr = _bindings.CGoQueryStats(_toCharPtr(base64Text, arena));
-      return _parseResult(ptr);
-    });
+  Future<String?> ping(String base64Text) {
+    return _call('ping', {'base64Text': base64Text});
   }
 
   @override
-  String? testXray(String base64Text) {
-    return using((arena) {
-      final ptr = _bindings.CGoTestXray(_toCharPtr(base64Text, arena));
-      return _parseResult(ptr);
-    });
+  Future<String?> queryStats(String base64Text) {
+    return _call('queryStats', {'base64Text': base64Text});
   }
 
   @override
-  String? runXray(String base64Text) {
-    return using((arena) {
-      return using((arena) {
-        final ptr = _bindings.CGoRunXray(_toCharPtr(base64Text, arena));
-        return _parseResult(ptr);
-      });
-    });
+  Future<String?> testXray(String base64Text) {
+    return _call('testXray', {'base64Text': base64Text});
   }
 
   @override
-  String? stopXray() {
-    final ptr = _bindings.CGoStopXray();
-    return _parseResult(ptr);
+  Future<String?> runXray(String base64Text) {
+    return _call('runXray', {'base64Text': base64Text});
   }
 
   @override
-  String? xrayVersion() {
-    final ptr = _bindings.CGoXrayVersion();
-    return _parseResult(ptr);
+  Future<String?> stopXray() {
+    return _callNoArgs('stopXray');
+  }
+
+  @override
+  Future<String?> xrayVersion() {
+    return _callNoArgs('xrayVersion');
   }
 }

@@ -1,17 +1,25 @@
 import 'dart:convert';
 import 'dart:isolate';
 
-import 'flutter_xray_platform_interface.dart';
+import 'package:flutter_xray/src/platform/flutter_xray_method_channel_platform.dart';
+import 'package:flutter_xray/src/utils/platform_utils.dart';
+
+import 'platform/flutter_xray_bindings_platform.dart';
 import 'model/xray_response.dart';
 
 class Xray {
   // helper: String → Base64
   static String _toBase64(String text) => base64Encode(utf8.encode(text));
+  static final bool _isAndroid = PlatformUtils.isAndroid;
 
   /// Sets the TUN file descriptor (used on Android/Linux VPN mode).
   static Future<void> setTunFd({required int fd}) async {
+    if (_isAndroid) {
+      return await FlutterXrayMethodChannelPlatform.instance.setTunFd(fd);
+    }
+
     return await Isolate.run(() {
-      FlutterXrayPlatform.instance.setTunFd(fd);
+      FlutterXrayBindingsPlatform.instance.setTunFd(fd);
     });
   }
 
@@ -23,18 +31,33 @@ class Xray {
     required String dns,
     required String deviceName,
   }) async {
-    return await Isolate.run(() {
-      final request = jsonEncode({"dns": dns, "deviceName": deviceName});
+    final request = jsonEncode({"dns": dns, "deviceName": deviceName});
+
+    if (_isAndroid) {
       return XrayResponse.fromJsonVoid(
-        FlutterXrayPlatform.instance.initDns(_toBase64(request)),
+        await FlutterXrayMethodChannelPlatform.instance.initDns(request),
+      );
+    }
+
+    return await Isolate.run(() {
+      return XrayResponse.fromJsonVoid(
+        FlutterXrayBindingsPlatform.instance.initDns(_toBase64(request)),
       );
     });
   }
 
   /// Resets all previously initialized DNS configurations.
   static Future<XrayResponse<void>> resetDns() async {
+    if (_isAndroid) {
+      return XrayResponse.fromJsonVoid(
+        await FlutterXrayMethodChannelPlatform.instance.resetDns(),
+      );
+    }
+
     return await Isolate.run(() {
-      return XrayResponse.fromJsonVoid(FlutterXrayPlatform.instance.resetDns());
+      return XrayResponse.fromJsonVoid(
+        FlutterXrayBindingsPlatform.instance.resetDns(),
+      );
     });
   }
 
@@ -46,10 +69,21 @@ class Xray {
     required String datDir,
     required String configJSON,
   }) async {
-    return await Isolate.run(() {
-      final request = jsonEncode({'datDir': datDir, 'configJSON': configJSON});
+    final request = jsonEncode({'datDir': datDir, 'configJSON': configJSON});
+
+    if (_isAndroid) {
       return XrayResponse.fromJsonVoid(
-        FlutterXrayPlatform.instance.runXrayFromJSON(_toBase64(request)),
+        await FlutterXrayMethodChannelPlatform.instance.runXrayFromJSON(
+          _toBase64(request),
+        ),
+      );
+    }
+
+    return await Isolate.run(() {
+      return XrayResponse.fromJsonVoid(
+        FlutterXrayBindingsPlatform.instance.runXrayFromJSON(
+          _toBase64(request),
+        ),
       );
     });
   }
@@ -60,9 +94,16 @@ class Xray {
   static Future<XrayResponse<Map<String, dynamic>>> getFreePorts({
     required int count,
   }) async {
+    if (_isAndroid) {
+      return XrayResponse.fromJson(
+        await FlutterXrayMethodChannelPlatform.instance.getFreePorts(count),
+        (json) => Map<String, dynamic>.from(json),
+      );
+    }
+
     return await Isolate.run(() {
       return XrayResponse.fromJson(
-        FlutterXrayPlatform.instance.getFreePorts(count),
+        FlutterXrayBindingsPlatform.instance.getFreePorts(count),
         (json) => Map<String, dynamic>.from(json),
       );
     });
@@ -73,9 +114,17 @@ class Xray {
   /// [shareLinks] encoded or plain share links string
   static Future<XrayResponse<Map<String, dynamic>>>
   convertShareLinksToXrayJson({required String shareLinks}) async {
+    if (_isAndroid) {
+      return XrayResponse.fromJson(
+        await FlutterXrayMethodChannelPlatform.instance
+            .convertShareLinksToXrayJson(_toBase64(shareLinks)),
+        (json) => jsonDecode(json) as Map<String, dynamic>,
+      );
+    }
+
     return await Isolate.run(() {
       return XrayResponse.fromJson(
-        FlutterXrayPlatform.instance.convertShareLinksToXrayJson(
+        FlutterXrayBindingsPlatform.instance.convertShareLinksToXrayJson(
           _toBase64(shareLinks),
         ),
         (json) => jsonDecode(json) as Map<String, dynamic>,
@@ -89,9 +138,17 @@ class Xray {
   static Future<XrayResponse<String>> convertXrayJsonToShareLinks({
     required String xrayJson,
   }) async {
+    if (_isAndroid) {
+      return XrayResponse.fromJson(
+        await FlutterXrayMethodChannelPlatform.instance
+            .convertXrayJsonToShareLinks(_toBase64(xrayJson)),
+        (json) => json.toString(),
+      );
+    }
+
     return await Isolate.run(() {
       return XrayResponse.fromJson(
-        FlutterXrayPlatform.instance.convertXrayJsonToShareLinks(
+        FlutterXrayBindingsPlatform.instance.convertXrayJsonToShareLinks(
           _toBase64(xrayJson),
         ),
         (json) => json.toString(),
@@ -109,15 +166,23 @@ class Xray {
     required String name,
     required String geoType,
   }) async {
-    return await Isolate.run(() {
-      final request = jsonEncode({
-        'datDir': datDir,
-        'name': name,
-        'geoType': geoType,
-      });
+    final request = jsonEncode({
+      'datDir': datDir,
+      'name': name,
+      'geoType': geoType,
+    });
 
+    if (_isAndroid) {
       return XrayResponse.fromJsonVoid(
-        FlutterXrayPlatform.instance.countGeoData(_toBase64(request)),
+        await FlutterXrayMethodChannelPlatform.instance.countGeoData(
+          _toBase64(request),
+        ),
+      );
+    }
+
+    return await Isolate.run(() {
+      return XrayResponse.fromJsonVoid(
+        FlutterXrayBindingsPlatform.instance.countGeoData(_toBase64(request)),
       );
     });
   }
@@ -128,9 +193,20 @@ class Xray {
   static Future<XrayResponse<Map<String, dynamic>>> readGeoFiles({
     required String configJSON,
   }) async {
+    if (_isAndroid) {
+      return XrayResponse.fromJson(
+        await FlutterXrayMethodChannelPlatform.instance.readGeoFiles(
+          _toBase64(configJSON),
+        ),
+        (json) => Map<String, dynamic>.from(json),
+      );
+    }
+
     return await Isolate.run(() {
       return XrayResponse.fromJson(
-        FlutterXrayPlatform.instance.readGeoFiles(_toBase64(configJSON)),
+        FlutterXrayBindingsPlatform.instance.readGeoFiles(
+          _toBase64(configJSON),
+        ),
         (json) => Map<String, dynamic>.from(json),
       );
     });
@@ -150,18 +226,27 @@ class Xray {
     int timeout = 10,
     String url = "http://captive.apple.com/hotspot-detect.html",
   }) async {
-    return await Isolate.run(() {
-      final Map<String, dynamic> model = {
-        'datDir': datDir,
-        'configPath': configPath,
-        'timeout': timeout,
-        'url': url,
-        'proxy': proxy,
-      };
+    final Map<String, dynamic> model = {
+      'datDir': datDir,
+      'configPath': configPath,
+      'timeout': timeout,
+      'url': url,
+      'proxy': proxy,
+    };
+    final request = jsonEncode(model);
 
-      final request = jsonEncode(model);
-      return XrayResponse.fromJson<int>(
-        FlutterXrayPlatform.instance.ping(_toBase64(request)),
+    if (_isAndroid) {
+      return XrayResponse.fromJson(
+        await FlutterXrayMethodChannelPlatform.instance.ping(
+          _toBase64(request),
+        ),
+        (json) => int.tryParse(json.toString()) ?? -1,
+      );
+    }
+
+    return await Isolate.run(() {
+      return XrayResponse.fromJson(
+        FlutterXrayBindingsPlatform.instance.ping(_toBase64(request)),
         (json) => int.tryParse(json.toString()) ?? -1,
       );
     });
@@ -174,9 +259,18 @@ class Xray {
   static Future<XrayResponse<Map<String, dynamic>>> queryStats({
     required String server,
   }) async {
+    if (_isAndroid) {
+      return XrayResponse.fromJson(
+        await FlutterXrayMethodChannelPlatform.instance.queryStats(
+          _toBase64(server),
+        ),
+        (json) => Map<String, dynamic>.from(json),
+      );
+    }
+
     return await Isolate.run(() {
       return XrayResponse.fromJson(
-        FlutterXrayPlatform.instance.queryStats(_toBase64(server)),
+        FlutterXrayBindingsPlatform.instance.queryStats(_toBase64(server)),
         (json) => Map<String, dynamic>.from(json),
       );
     });
@@ -190,10 +284,19 @@ class Xray {
     required String datDir,
     required String configPath,
   }) async {
-    return await Isolate.run(() {
-      final request = jsonEncode({'datDir': datDir, 'configPath': configPath});
+    final request = jsonEncode({'datDir': datDir, 'configPath': configPath});
+
+    if (_isAndroid) {
       return XrayResponse.fromJsonVoid(
-        FlutterXrayPlatform.instance.testXray(_toBase64(request)),
+        await FlutterXrayMethodChannelPlatform.instance.testXray(
+          _toBase64(request),
+        ),
+      );
+    }
+
+    return await Isolate.run(() {
+      return XrayResponse.fromJsonVoid(
+        FlutterXrayBindingsPlatform.instance.testXray(_toBase64(request)),
       );
     });
   }
@@ -206,26 +309,50 @@ class Xray {
     required String datDir,
     required String configPath,
   }) async {
-    return await Isolate.run(() {
-      final request = jsonEncode({'datDir': datDir, 'configPath': configPath});
+    final request = jsonEncode({'datDir': datDir, 'configPath': configPath});
+
+    if (_isAndroid) {
       return XrayResponse.fromJsonVoid(
-        FlutterXrayPlatform.instance.runXray(_toBase64(request)),
+        await FlutterXrayMethodChannelPlatform.instance.runXray(
+          _toBase64(request),
+        ),
+      );
+    }
+
+    return await Isolate.run(() {
+      return XrayResponse.fromJsonVoid(
+        FlutterXrayBindingsPlatform.instance.runXray(_toBase64(request)),
       );
     });
   }
 
   /// Stops running Xray core instance.
   static Future<XrayResponse<void>> stopXray() async {
+    if (_isAndroid) {
+      return XrayResponse.fromJsonVoid(
+        await FlutterXrayMethodChannelPlatform.instance.stopXray(),
+      );
+    }
+
     return await Isolate.run(() {
-      return XrayResponse.fromJsonVoid(FlutterXrayPlatform.instance.stopXray());
+      return XrayResponse.fromJsonVoid(
+        FlutterXrayBindingsPlatform.instance.stopXray(),
+      );
     });
   }
 
   /// Returns current libXray core version.
   static Future<XrayResponse<String>> xrayVersion() async {
+    if (_isAndroid) {
+      return XrayResponse.fromJson(
+        await FlutterXrayMethodChannelPlatform.instance.xrayVersion(),
+        (json) => json.toString(),
+      );
+    }
+
     return await Isolate.run(() {
-      return XrayResponse.fromJson<String>(
-        FlutterXrayPlatform.instance.xrayVersion(),
+      return XrayResponse.fromJson(
+        FlutterXrayBindingsPlatform.instance.xrayVersion(),
         (json) => json.toString(),
       );
     });
