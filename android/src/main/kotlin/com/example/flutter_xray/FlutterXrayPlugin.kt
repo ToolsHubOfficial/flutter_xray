@@ -63,13 +63,6 @@ class FlutterXrayPlugin : FlutterPlugin, MethodCallHandler {
                 }
             }
 
-            "resetDns" -> {
-                safeSync(result, "DNS_ERROR") {
-                    LibXray.resetDns()
-                    true
-                }
-            }
-
             "getFreePorts" -> {
                 val count = call.argument<Int>("count") ?: 1
                 safeSync(result, "PORT_ERROR") {
@@ -84,13 +77,6 @@ class FlutterXrayPlugin : FlutterPlugin, MethodCallHandler {
                 val base64 = call.argument<String>("base64Text") ?: ""
                 runAsync(result, "PING_ERROR") {
                     LibXray.ping(base64)
-                }
-            }
-
-            "queryStats" -> {
-                val base64 = call.argument<String>("base64Text") ?: ""
-                runAsync(result, "STATS_ERROR") {
-                    LibXray.queryStats(base64)
                 }
             }
 
@@ -135,17 +121,6 @@ class FlutterXrayPlugin : FlutterPlugin, MethodCallHandler {
                     val res = LibXray.stopXray()
                     isXrayRunning.set(false)
                     res
-                }
-            }
-
-            // -------------------------
-            // DNS (stateful)
-            // -------------------------
-            "initDns" -> {
-                val base64 = call.argument<String>("base64Text") ?: ""
-                runAsync(result, "DNS_INIT_ERROR") {
-                    LibXray.initDns(null, base64)
-                    true
                 }
             }
 

@@ -40,16 +40,6 @@ class FlutterXrayMethodChannel extends FlutterXrayMethodChannelPlatform {
   }
 
   @override
-  Future<String?> initDns(String base64Text) {
-    return _call('initDns', {'base64Text': base64Text});
-  }
-
-  @override
-  Future<String?> resetDns() async {
-    return _callNoArgs("resetDns");
-  }
-
-  @override
   Future<String?> runXrayFromJSON(String base64Text) {
     return _call("runXrayFromJSON", {'base64Text': base64Text});
   }
@@ -82,11 +72,6 @@ class FlutterXrayMethodChannel extends FlutterXrayMethodChannelPlatform {
   @override
   Future<String?> ping(String base64Text) {
     return _call('ping', {'base64Text': base64Text});
-  }
-
-  @override
-  Future<String?> queryStats(String base64Text) {
-    return _call('queryStats', {'base64Text': base64Text});
   }
 
   @override

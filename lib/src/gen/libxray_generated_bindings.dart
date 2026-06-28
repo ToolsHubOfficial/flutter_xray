@@ -661,32 +661,6 @@ class LibXrayBindings {
       _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Int)>>('CGoSetTunFd');
   late final _CGoSetTunFd = _CGoSetTunFdPtr.asFunction<void Function(int)>();
 
-  ffi.Pointer<ffi.Char> CGoInitDns(ffi.Pointer<ffi.Char> base64Text) {
-    return _CGoInitDns(base64Text);
-  }
-
-  late final _CGoInitDnsPtr =
-      _lookup<
-        ffi.NativeFunction<
-          ffi.Pointer<ffi.Char> Function(ffi.Pointer<ffi.Char>)
-        >
-      >('CGoInitDns');
-  late final _CGoInitDns =
-      _CGoInitDnsPtr.asFunction<
-        ffi.Pointer<ffi.Char> Function(ffi.Pointer<ffi.Char>)
-      >();
-
-  ffi.Pointer<ffi.Char> CGoResetDns() {
-    return _CGoResetDns();
-  }
-
-  late final _CGoResetDnsPtr =
-      _lookup<ffi.NativeFunction<ffi.Pointer<ffi.Char> Function()>>(
-        'CGoResetDns',
-      );
-  late final _CGoResetDns =
-      _CGoResetDnsPtr.asFunction<ffi.Pointer<ffi.Char> Function()>();
-
   ffi.Pointer<ffi.Char> CGoRunXrayFromJSON(ffi.Pointer<ffi.Char> base64Text) {
     return _CGoRunXrayFromJSON(base64Text);
   }
@@ -789,21 +763,6 @@ class LibXrayBindings {
       >('CGoPing');
   late final _CGoPing =
       _CGoPingPtr.asFunction<
-        ffi.Pointer<ffi.Char> Function(ffi.Pointer<ffi.Char>)
-      >();
-
-  ffi.Pointer<ffi.Char> CGoQueryStats(ffi.Pointer<ffi.Char> base64Text) {
-    return _CGoQueryStats(base64Text);
-  }
-
-  late final _CGoQueryStatsPtr =
-      _lookup<
-        ffi.NativeFunction<
-          ffi.Pointer<ffi.Char> Function(ffi.Pointer<ffi.Char>)
-        >
-      >('CGoQueryStats');
-  late final _CGoQueryStats =
-      _CGoQueryStatsPtr.asFunction<
         ffi.Pointer<ffi.Char> Function(ffi.Pointer<ffi.Char>)
       >();
 

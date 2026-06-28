@@ -73,7 +73,7 @@ kotlin {
 
 dependencies {
     // libXray from Maven Central
-    implementation("io.github.toolshubofficial:libxray:26.6.1")
+    implementation("io.github.toolshubofficial:libxray:26.6.27")
 
     // tests
     testImplementation("org.jetbrains.kotlin:kotlin-test")

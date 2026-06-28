@@ -33,20 +33,6 @@ class FlutterXrayBindings extends FlutterXrayBindingsPlatform {
   }
 
   @override
-  String? initDns(String base64Text) {
-    return using((arena) {
-      final ptr = _bindings.CGoInitDns(_toCharPtr(base64Text, arena));
-      return _parseResult(ptr);
-    });
-  }
-
-  @override
-  String? resetDns() {
-    final ptr = _bindings.CGoResetDns();
-    return _parseResult(ptr);
-  }
-
-  @override
   String? runXrayFromJSON(String base64Text) {
     return using((arena) {
       final ptr = _bindings.CGoRunXrayFromJSON(_toCharPtr(base64Text, arena));
@@ -100,14 +86,6 @@ class FlutterXrayBindings extends FlutterXrayBindingsPlatform {
   String? ping(String base64Text) {
     return using((arena) {
       final ptr = _bindings.CGoPing(_toCharPtr(base64Text, arena));
-      return _parseResult(ptr);
-    });
-  }
-
-  @override
-  String? queryStats(String base64Text) {
-    return using((arena) {
-      final ptr = _bindings.CGoQueryStats(_toCharPtr(base64Text, arena));
       return _parseResult(ptr);
     });
   }

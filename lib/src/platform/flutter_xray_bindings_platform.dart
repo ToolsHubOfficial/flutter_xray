@@ -19,14 +19,6 @@ abstract class FlutterXrayBindingsPlatform extends PlatformInterface {
     throw UnimplementedError('setTunFd() has not been implemented.');
   }
 
-  String? initDns(String base64Text) {
-    throw UnimplementedError('initDns() has not been implemented.');
-  }
-
-  String? resetDns() {
-    throw UnimplementedError('resetDns() has not been implemented.');
-  }
-
   String? runXrayFromJSON(String base64Text) {
     throw UnimplementedError('runXrayFromJSON() has not been implemented.');
   }
@@ -57,10 +49,6 @@ abstract class FlutterXrayBindingsPlatform extends PlatformInterface {
 
   String? ping(String base64Text) {
     throw UnimplementedError('ping() has not been implemented.');
-  }
-
-  String? queryStats(String base64Text) {
-    throw UnimplementedError('queryStats() has not been implemented.');
   }
 
   String? testXray(String base64Text) {

@@ -20,14 +20,6 @@ abstract class FlutterXrayMethodChannelPlatform extends PlatformInterface {
     throw UnimplementedError('setTunFd() has not been implemented.');
   }
 
-  Future<String?> initDns(String base64Text) {
-    throw UnimplementedError('initDns() has not been implemented.');
-  }
-
-  Future<String?> resetDns() {
-    throw UnimplementedError('resetDns() has not been implemented.');
-  }
-
   Future<String?> runXrayFromJSON(String base64Text) {
     throw UnimplementedError('runXrayFromJSON() has not been implemented.');
   }
@@ -58,10 +50,6 @@ abstract class FlutterXrayMethodChannelPlatform extends PlatformInterface {
 
   Future<String?> ping(String base64Text) {
     throw UnimplementedError('ping() has not been implemented.');
-  }
-
-  Future<String?> queryStats(String base64Text) {
-    throw UnimplementedError('queryStats() has not been implemented.');
   }
 
   Future<String?> testXray(String base64Text) {

@@ -62,13 +62,10 @@ Almost every API returns `XrayResponse<T>`.
   |-----------------------------------|---------------------------------------|
   | `init()`                          | Initializes the native library.       |
   | `setTunFd()`                      | Sets the TUN file descriptor.         |
-  | `initDns()`                       | Initializes DNS.                      |
-  | `resetDns()`                      | Resets DNS.                           |
   | `runXray()`                       | Runs Xray using a config file.        |
   | `runXrayFromJSON()`               | Runs Xray using a JSON configuration. |
   | `stopXray()`                      | Stops Xray.                           |
   | `ping()`                          | Connectivity test.                    |
-  | `queryStats()`                    | Returns traffic statistics.           |
   | `getFreePorts()`                  | Returns free ports.                   |
   | `convertShareLinksToXrayJson()`   | Converts share links to JSON.         |
   | `convertXrayJsonToShareLinks()`   | Converts JSON to share links.         |

@@ -36,44 +36,6 @@ class Xray {
     });
   }
 
-  /// Initializes the internal DNS resolver of libXray.
-  ///
-  /// [dns] DNS server address (e.g. 8.8.8.8)
-  /// [deviceName] logical device name used by Xray core
-  static Future<XrayResponse<void>> initDns({
-    required String dns,
-    required String deviceName,
-  }) async {
-    final request = jsonEncode({"dns": dns, "deviceName": deviceName});
-
-    if (_isAndroid) {
-      return XrayResponse.fromJsonVoid(
-        await FlutterXrayMethodChannelPlatform.instance.initDns(request),
-      );
-    }
-
-    return await Isolate.run(() {
-      return XrayResponse.fromJsonVoid(
-        FlutterXrayBindingsPlatform.instance.initDns(_toBase64(request)),
-      );
-    });
-  }
-
-  /// Resets all previously initialized DNS configurations.
-  static Future<XrayResponse<void>> resetDns() async {
-    if (_isAndroid) {
-      return XrayResponse.fromJsonVoid(
-        await FlutterXrayMethodChannelPlatform.instance.resetDns(),
-      );
-    }
-
-    return await Isolate.run(() {
-      return XrayResponse.fromJsonVoid(
-        FlutterXrayBindingsPlatform.instance.resetDns(),
-      );
-    });
-  }
-
   /// Runs Xray core using JSON configuration string.
   ///
   /// [datDir] path to geoip.dat / geosite.dat directory
@@ -261,30 +223,6 @@ class Xray {
       return XrayResponse.fromJson(
         FlutterXrayBindingsPlatform.instance.ping(_toBase64(request)),
         (json) => int.tryParse(json.toString()) ?? -1,
-      );
-    });
-  }
-
-  /// Queries inbound and outbound traffic statistics.
-  ///
-  /// [server] is the metrics server URL, for example:
-  /// `http://127.0.0.1:49227/debug/vars`.
-  static Future<XrayResponse<Map<String, dynamic>>> queryStats({
-    required String server,
-  }) async {
-    if (_isAndroid) {
-      return XrayResponse.fromJson(
-        await FlutterXrayMethodChannelPlatform.instance.queryStats(
-          _toBase64(server),
-        ),
-        (json) => Map<String, dynamic>.from(json),
-      );
-    }
-
-    return await Isolate.run(() {
-      return XrayResponse.fromJson(
-        FlutterXrayBindingsPlatform.instance.queryStats(_toBase64(server)),
-        (json) => Map<String, dynamic>.from(json),
       );
     });
   }
