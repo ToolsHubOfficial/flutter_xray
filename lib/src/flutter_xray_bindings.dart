@@ -1,31 +1,15 @@
 import 'dart:convert';
 import 'dart:ffi';
-import 'dart:io';
 import 'package:ffi/ffi.dart';
 import 'package:flutter_xray/src/platform/flutter_xray_bindings_platform.dart';
-import 'package:flutter_xray/src/utils/platform_utils.dart';
+import 'package:flutter_xray/src/utils/assets.dart';
 import './gen/libxray_generated_bindings.dart';
 
 class FlutterXrayBindings extends FlutterXrayBindingsPlatform {
   late final LibXrayBindings _bindings;
 
   FlutterXrayBindings() {
-    final DynamicLibrary lib = _loadLibrary();
-    _bindings = LibXrayBindings(lib);
-  }
-
-  DynamicLibrary _loadLibrary() {
-    if (PlatformUtils.isWindows) {
-      return DynamicLibrary.open('libxray.dll');
-    } else if (PlatformUtils.isLinux) {
-      return DynamicLibrary.open('libxray.so');
-    }
-    // else if (PlatformUtils.isMacOS) {
-    //   return DynamicLibrary.open('libxray.dylib');
-    // }
-    else {
-      throw UnsupportedError('Unsupported: ${Platform.operatingSystem}');
-    }
+    _bindings = LibXrayBindings(DynamicLibrary.open(XrayAssets.getFileName()));
   }
 
   // helper: String → Pointer<Char>

@@ -17,6 +17,7 @@ class _MyAppState extends State<MyApp> {
 
   Future<void> _getVersion() async {
     try {
+      await Xray.init();
       final version = await Xray.xrayVersion();
       setState(() => _versionResult = 'Xray Version: ${version.data}');
     } catch (e) {

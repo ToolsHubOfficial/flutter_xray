@@ -12,6 +12,8 @@ dependencies:
     sdk: flutter
   ffi: ^2.2.0
   plugin_platform_interface: ^2.0.2
+  archive: ^4.0.9
+  path: ^1.9.1
 
 dev_dependencies:
   flutter_test:
@@ -53,10 +55,10 @@ flutter:
         pluginClass: FlutterXrayPluginCApi
 
   # To add assets to your plugin package, add an assets section, like this:
-  # assets:
-  #   - images/a_dot_burr.jpeg
-  #   - images/a_dot_ham.jpeg
-  #
+  assets:
+    - assets/windows/
+    - assets/linux/
+  
   # For details regarding assets in packages, see
   # https://flutter.dev/to/asset-from-package
   #
