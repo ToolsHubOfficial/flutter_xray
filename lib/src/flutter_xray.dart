@@ -1,11 +1,9 @@
 import 'dart:convert';
 import 'dart:isolate';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_xray/src/platform/flutter_xray_method_channel_platform.dart';
 import 'package:flutter_xray/src/utils/assets.dart';
 import 'package:flutter_xray/src/utils/platform_utils.dart';
-import 'package:path/path.dart' as p;
 
 import 'platform/flutter_xray_bindings_platform.dart';
 import 'model/xray_response.dart';
@@ -16,10 +14,8 @@ class Xray {
   static final bool _isAndroid = PlatformUtils.isAndroid;
 
   static Future<bool> init() async {
-    if (PlatformUtils.isDesktop) {
-      final dir = await XrayAssets.ensureExtracted();
-      final dllPath = p.join(dir.path, XrayAssets.getFileName());
-      debugPrint(dllPath);
+    if (PlatformUtils.isWindows || PlatformUtils.isLinux) {
+      await XrayAssets.ensureExtracted();
       return true;
     }
     return false;

@@ -32,7 +32,3 @@ migrate_working_dir/
 /build/
 /coverage/
 
-
-libxray.dll
-libxray.so
-libxray.dylib

@@ -8,61 +8,23 @@ import 'package:path/path.dart' as p;
 class XrayAssets {
   static final _asset = 'packages/flutter_xray/assets/${_getZipPath()}';
 
-  static Future<Directory> ensureExtracted() async {
+  static Future<bool> ensureExtracted() async {
     final dir = _baseDirectory;
-
     final dll = _dllFile(dir);
 
     if (await dll.exists()) {
-      return dir;
+      return false;
     }
 
-    await dir.create(recursive: true);
-
-    final data = await rootBundle.load(_asset);
-
-    final archive = _decodeArchive(data);
-
-    await _extractArchive(archive, dir);
-
-    return dir;
+    await _extractArchive();
+    return true;
   }
 
-  // ─────────────────────────────────────────────
-  // Helpers (clean separation)
-  // ─────────────────────────────────────────────
-
-  static Directory get _baseDirectory {
-    return Directory(Directory.current.path);
+  static String getFullName() {
+    final dir = _baseDirectory;
+    final dll = _dllFile(dir);
+    return dll.path;
   }
-
-  static File _dllFile(Directory dir) {
-    return File(p.join(dir.path, getFileName()));
-  }
-
-  static Archive _decodeArchive(ByteData data) {
-    return ZipDecoder().decodeBytes(data.buffer.asUint8List());
-  }
-
-  static Future<void> _extractArchive(Archive archive, Directory dir) async {
-    for (final file in archive) {
-      final filePath = p.join(dir.path, file.name);
-
-      if (file.isFile) {
-        final out = File(filePath);
-
-        await out.create(recursive: true);
-
-        await out.writeAsBytes(file.content as List<int>);
-      } else {
-        await Directory(filePath).create(recursive: true);
-      }
-    }
-  }
-
-  // ─────────────────────────────────────────────
-  // Platform-specific
-  // ─────────────────────────────────────────────
 
   static String getFileName() {
     if (PlatformUtils.isWindows) {
@@ -74,6 +36,10 @@ class XrayAssets {
     }
   }
 
+  // ─────────────────────────────────────────────
+  // Helpers (clean separation)
+  // ─────────────────────────────────────────────
+
   static String _getZipPath() {
     if (PlatformUtils.isWindows) {
       return 'windows/libXray.zip';
@@ -81,6 +47,34 @@ class XrayAssets {
       return 'linux/libXray.zip';
     } else {
       throw UnsupportedError('Unsupported: ${Platform.operatingSystem}');
+    }
+  }
+
+  static Directory get _baseDirectory {
+    return File(Platform.resolvedExecutable).parent;
+  }
+
+  static File _dllFile(Directory dir) {
+    return File(p.join(dir.path, getFileName()));
+  }
+
+  static Archive _decodeArchive(ByteData data) {
+    return ZipDecoder().decodeBytes(data.buffer.asUint8List());
+  }
+
+  static Future<void> _extractArchive() async {
+    await _baseDirectory.create(recursive: true);
+    final data = await rootBundle.load(_asset);
+    final archive = _decodeArchive(data);
+    for (final file in archive) {
+      final filePath = p.join(_baseDirectory.path, file.name);
+      if (file.isFile) {
+        final out = File(filePath);
+        await out.create(recursive: true);
+        await out.writeAsBytes(file.content as List<int>);
+      } else {
+        await Directory(filePath).create(recursive: true);
+      }
     }
   }
 }

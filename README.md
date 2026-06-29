@@ -2,6 +2,8 @@
 
 A Flutter plugin for integrating **libXray** into Flutter applications.
 
+**libXray version:** `v26.6.27`
+
 ## Installation
 
 ``` yaml
