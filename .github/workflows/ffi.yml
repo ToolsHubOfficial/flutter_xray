@@ -1,8 +1,12 @@
-name: FFI Test
+name: ffi
 
 on:
   push:
+    branches:
+      - main
   pull_request:
+    branches:
+      - main
 
 jobs:
   test:

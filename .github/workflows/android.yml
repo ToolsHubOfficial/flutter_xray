@@ -1,8 +1,12 @@
-name: Android Test
+name: android
 
 on:
   push:
+    branches:
+      - main
   pull_request:
+    branches:
+      - main
 
 jobs:
   test:
