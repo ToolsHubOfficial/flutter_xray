@@ -82,7 +82,7 @@ class FlutterXrayPlugin : FlutterPlugin, MethodCallHandler {
 
             "testXray" -> {
                 val base64 = call.argument<String>("base64Text") ?: ""
-                runAsync(result, "TEST_ERROR") {
+                safeSync(result, "TEST_ERROR") {
                     LibXray.testXray(base64)
                 }
             }
@@ -117,7 +117,7 @@ class FlutterXrayPlugin : FlutterPlugin, MethodCallHandler {
             }
 
             "stopXray" -> {
-                runAsync(result, "STOP_ERROR") {
+                safeSync(result, "STOP_ERROR") {
                     val res = LibXray.stopXray()
                     isXrayRunning.set(false)
                     res
@@ -143,14 +143,14 @@ class FlutterXrayPlugin : FlutterPlugin, MethodCallHandler {
 
             "countGeoData" -> {
                 val base64 = call.argument<String>("base64Text") ?: ""
-                safeSync(result, "GEO_ERROR") {
+                runAsync(result, "GEO_ERROR") {
                     LibXray.countGeoData(base64)
                 }
             }
 
             "readGeoFiles" -> {
                 val base64 = call.argument<String>("base64Text") ?: ""
-                safeSync(result, "GEO_ERROR") {
+                runAsync(result, "GEO_ERROR") {
                     LibXray.readGeoFiles(base64)
                 }
             }
