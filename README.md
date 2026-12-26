@@ -1,91 +1,74 @@
 # flutter_xray
 
-A Flutter plugin for integrating **libXray** into Flutter applications.
+Flutter plugin for [libXray](https://github.com/XTLS/libXray) (Xray-core).
 
-**libXray version:** `v26.6.27`
+**libXray:** `v26.12.22` (Invoke API v3)
 
-## Installation
+Platforms: Android (API 24+), Windows x64, Linux x64.
 
-``` yaml
-dependencies:
-  flutter_xray: ^latest_version
-```
+This package only exposes libXray to Flutter. VPN services, tunnels and
+configuration builders or parsers belong in other packages.
 
-``` bash
-flutter pub get
-```
+## Usage
 
-## Import
-
-``` dart
+```dart
 import 'package:flutter_xray/xray.dart';
+
+final xray = Xray.instance;
+
+final config = jsonEncode(await xray.convertShareLinksToXrayJson(link));
+await xray.run(config);
+await xray.stop();
 ```
 
-This import exposes both `Xray` and `XrayResponse<T>`.
+Every call returns a typed value or throws `XrayException`.
 
-## Initialize
+### Latency
 
-> **Note**
->
-> `Xray.init()` is only required on **desktop platforms** (Windows and Linux). It prepares the native library by extracting the required binary files.
->
-> On **Android**, calling this method is **optional** and has no effect, so you can safely omit it.
-
-``` dart
-await Xray.init();
+```dart
+final results = await xray.pingBatch([PingTarget(config)]);
 ```
 
-## Basic Example
+libXray accepts one to five targets per batch.
 
-``` dart
-final response = await Xray.xrayVersion();
+## Concurrency
 
-if (response.success) {
-  print(response.data);
-} else {
-  print(response.error);
-}
+* `run`, `stop`, `test`, `pingBatch`, `isRunning`, `resetConnections` are queued
+  and run one at a time.
+* Other calls run in parallel (four at once).
+* Nothing blocks the UI thread. On desktop each call uses a background isolate.
+* libXray rejects `test` and `pingBatch` while Xray runs in the same process.
+
+## Configuration
+
+The JSON is passed to libXray unchanged. Set options such as
+`xray.location.asset` in its root `env` object.
+
+## Architecture
+
+```
+Xray                      public API
+  XrayClient              envelope, typed results, queues
+    XrayTransport
+      FfiTransport        Windows, Linux (CGoInvoke / CGoFree)
+      MethodChannel       Android
 ```
 
-## Response Format
+## Maintaining
 
-Almost every API returns `XrayResponse<T>`.
+* Android uses `io.github.toolshubofficial:libxray` (`android/build.gradle.kts`).
+  It must be **26.12.22 or newer**.
+* Desktop libraries live in `assets/<os>/libXray.zip`.
+* Only one Go runtime may be loaded per process: do not combine with another
+  Go-based native library.
 
-  | Property   |  Type                   |   Description            |
-  |------------|-------------------------|--------------------------|
-  |`success`   | `bool`                  | Operation status         |
-  |`data`      | `T?`                    | Returned data            |
-  |`error`     | `String?`               | Error message            |
-  |`raw`       | `Map<String,dynamic>`   | Original native response |
+## Testing
 
-## Available APIs
-
-  | Method                            |  Description                          |
-  |-----------------------------------|---------------------------------------|
-  | `init()`                          | Initializes the native library.       |
-  | `setTunFd()`                      | Sets the TUN file descriptor.         |
-  | `runXray()`                       | Runs Xray using a config file.        |
-  | `runXrayFromJSON()`               | Runs Xray using a JSON configuration. |
-  | `stopXray()`                      | Stops Xray.                           |
-  | `ping()`                          | Connectivity test.                    |
-  | `getFreePorts()`                  | Returns free ports.                   |
-  | `convertShareLinksToXrayJson()`   | Converts share links to JSON.         |
-  | `convertXrayJsonToShareLinks()`   | Converts JSON to share links.         |
-  | `readGeoFiles()`                  | Reads geo database references.        |
-  | `countGeoData()`                  | Counts geo database entries.          |
-  | `testXray()`                      | Validates configuration.              |
-  | `xrayVersion()`                   | Returns libXray version.              |
-
-## Supported Platforms
-
-  | Platform | Support |
-  |----------|---------|
-  | Android  |   ✅    |
-  | Windows  |   ✅    |
-  | Linux    |   ✅    |
-  | macOS    |   🚧    |
-  | iOS      |   🚧    |
+```sh
+unzip assets/linux/libXray.zip -d /tmp/libxray
+LIBXRAY_PATH=/tmp/libxray/libXray.so flutter test
+```
 
 ## License
 
-MIT License.
+MIT

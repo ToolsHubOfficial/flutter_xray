@@ -1,5 +1,5 @@
-group = "com.example.flutter_xray"
-version = "1.0-SNAPSHOT"
+group = "io.github.toolshubofficial.flutter_xray"
+version = "1.0.0"
 
 buildscript {
     val kotlinVersion = "2.3.20"
@@ -26,7 +26,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.flutter_xray"
+    namespace = "io.github.toolshubofficial.flutter_xray"
 
     compileSdk = 36
 
@@ -39,29 +39,10 @@ android {
         getByName("main") {
             java.srcDirs("src/main/kotlin")
         }
-        getByName("test") {
-            java.srcDirs("src/test/kotlin")
-        }
     }
 
     defaultConfig {
         minSdk = 24
-    }
-
-    testOptions {
-        unitTests {
-            isIncludeAndroidResources = true
-            all {
-                it.useJUnitPlatform()
-
-                it.outputs.upToDateWhen { false }
-
-                it.testLogging {
-                    events("passed", "skipped", "failed", "standardOut", "standardError")
-                    showStandardStreams = true
-                }
-            }
-        }
     }
 }
 
@@ -74,8 +55,4 @@ kotlin {
 dependencies {
     // libXray from Maven Central
     implementation("io.github.toolshubofficial:libxray:26.6.27")
-
-    // tests
-    testImplementation("org.jetbrains.kotlin:kotlin-test")
-    testImplementation("org.mockito:mockito-core:5.0.0")
 }

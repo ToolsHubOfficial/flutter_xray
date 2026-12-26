@@ -5,10 +5,11 @@ import 'package:integration_test/integration_test.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('Xray Version', (tester) async {
-    await Xray.init();
-    final result = await Xray.xrayVersion();
-    expect(result.success, true);
-    expect(result.data, contains('26.6.27'));
+  testWidgets('Xray version and lifecycle', (tester) async {
+    expect(await Xray.instance.init(), '26.12.22');
+    const config = '{"outbounds":[{"protocol":"freedom"}]}';
+    await Xray.instance.run(config);
+    expect(await Xray.instance.isRunning(), isTrue);
+    await Xray.instance.stop();
   });
 }

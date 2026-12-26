@@ -1,2 +1,8 @@
-export 'package:flutter_xray/src/flutter_xray.dart';
-export 'package:flutter_xray/src/model/xray_response.dart';
+/// Flutter bindings for libXray (Invoke API v3).
+library;
+
+export 'src/client/xray_client.dart';
+export 'src/errors.dart';
+export 'src/models/models.dart';
+export 'src/transport/xray_transport.dart';
+export 'src/xray.dart';

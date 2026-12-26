@@ -1,0 +1,10 @@
+# Not part of the published package.
+libXray/
+.github/
+.dart_tool/
+build/
+**/build/
+pubspec.lock
+*.log
+.idea/
+*.iml
