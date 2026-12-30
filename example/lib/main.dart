@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+// Kept so that older stable Flutter releases still build.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_xray/xray.dart';
 

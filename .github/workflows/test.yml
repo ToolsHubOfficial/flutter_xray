@@ -1,0 +1,31 @@
+name: test
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # A pull request from this repository already ran on push.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Unpack libXray
+        run: unzip -q assets/linux/libXray.zip -d "$RUNNER_TEMP/libxray"
+      - name: flutter test
+        env:
+          LIBXRAY_PATH: ${{ runner.temp }}/libxray/libXray.so
+        run: |
+          # A wrong path must fail here, not silently skip the native tests.
+          test -f "$LIBXRAY_PATH"
+          flutter test
