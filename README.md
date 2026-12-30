@@ -1,74 +1,142 @@
 # flutter_xray
 
-Flutter plugin for [libXray](https://github.com/XTLS/libXray) (Xray-core).
+A Flutter plugin for integrating **libXray** into Flutter applications.
 
-**libXray:** `v26.12.22` (Invoke API v3)
+**libXray version:** `v26.12.22`
 
-Platforms: Android (API 24+), Windows x64, Linux x64.
+## Installation
 
-This package only exposes libXray to Flutter. VPN services, tunnels and
-configuration builders or parsers belong in other packages.
+``` yaml
+dependencies:
+  flutter_xray: ^latest_version
+```
 
-## Usage
+``` bash
+flutter pub get
+```
 
-```dart
+## Import
+
+``` dart
 import 'package:flutter_xray/xray.dart';
-
-final xray = Xray.instance;
-
-final config = jsonEncode(await xray.convertShareLinksToXrayJson(link));
-await xray.run(config);
-await xray.stop();
 ```
 
-Every call returns a typed value or throws `XrayException`.
+This import exposes `Xray`, `XrayException` and the result models.
 
-### Latency
+## Initialize
 
-```dart
-final results = await xray.pingBatch([PingTarget(config)]);
+> **Note**
+>
+> `Xray.instance.init()` is **optional** on all platforms. It loads the native
+> library and returns the Xray version, so you can detect problems early.
+
+``` dart
+final version = await Xray.instance.init();
 ```
 
-libXray accepts one to five targets per batch.
+## Basic Example
 
-## Concurrency
+``` dart
+import 'dart:convert';
+ 
+import 'package:flutter_xray/xray.dart';
+ 
+Future<void> connect(String shareLink) async {
+  try {
+    final config = await Xray.instance.convertShareLinksToXrayJson(shareLink);
+    await Xray.instance.run(jsonEncode(config));
+  } on XrayException catch (e) {
+    print(e.message);
+  }
+}
+ 
+Future<void> disconnect() => Xray.instance.stop();
+```
 
-* `run`, `stop`, `test`, `pingBatch`, `isRunning`, `resetConnections` are queued
-  and run one at a time.
-* Other calls run in parallel (four at once).
-* Nothing blocks the UI thread. On desktop each call uses a background isolate.
-* libXray rejects `test` and `pingBatch` while Xray runs in the same process.
+> `run()` starts the Xray core with your configuration. It does not add inbounds
+> or create a system VPN.
+
+## Response Format
+
+Every API returns its data directly. When a call fails, it throws
+`XrayException`.
+
+  | Property           |  Type     |   Description                  |
+  |--------------------|-----------|--------------------------------|
+  |`method`            | `String`  | The libXray method that failed |
+  |`message`           | `String`  | Error message                  |
+  |`isAlreadyRunning`  | `bool`    | Xray is already running        |
+
+## Available APIs
+
+  | Method                            |  Description                            |
+  |-----------------------------------|-----------------------------------------|
+  | `init()`                          | Initializes the native library.         |
+  | `version()`                       | Returns the Xray version.               |
+  | `run()`                           | Runs Xray using a JSON configuration.   |
+  | `stop()`                          | Stops Xray.                             |
+  | `isRunning()`                     | Returns whether Xray is running.        |
+  | `test()`                          | Validates a configuration.              |
+  | `pingBatch()`                     | Tests the latency of 1 to 5 configs.    |
+  | `resetConnections()`              | Reconnects outbound TCP connections.    |
+  | `getFreePorts()`                  | Returns free ports.                     |
+  | `convertShareLinksToXrayJson()`   | Converts share links to JSON.           |
+  | `convertXrayJsonToShareLinks()`   | Converts JSON to share links.           |
+  | `decodeSubscriptionText()`        | Decrypts an age-encrypted subscription. |
+  | `generateAgeKeyPair()`            | Generates an age key pair.              |
+  | `countGeoData()`                  | Writes a summary of a geo database.     |
+  | `getWindowsVpnUplink()`           | Detects uplink changes (Windows only).  |
+
+All methods are called on `Xray.instance`.
+
+## Ping
+
+``` dart
+final results = await Xray.instance.pingBatch(
+  [PingTarget(configJson)],
+  timeout: const Duration(seconds: 5),
+);
+ 
+final result = results.first;
+print(result.success ? '${result.delayMs} ms' : result.error);
+```
 
 ## Configuration
 
-The JSON is passed to libXray unchanged. Set options such as
-`xray.location.asset` in its root `env` object.
+The JSON configuration is passed to libXray unchanged. Settings such as the geo
+files folder belong in its `env` object:
 
-## Architecture
-
-```
-Xray                      public API
-  XrayClient              envelope, typed results, queues
-    XrayTransport
-      FfiTransport        Windows, Linux (CGoInvoke / CGoFree)
-      MethodChannel       Android
+``` json
+{
+  "env": { "xray.location.asset": "/path/to/geo" },
+  "outbounds": []
+}
 ```
 
-## Maintaining
+To use `resetConnections()`, add `"libxray.conntrack": "true"` to `env` on the
+first `run()`.
 
-* Android uses `io.github.toolshubofficial:libxray` (`android/build.gradle.kts`).
-  It must be **26.12.22 or newer**.
-* Desktop libraries live in `assets/<os>/libXray.zip`.
-* Only one Go runtime may be loaded per process: do not combine with another
-  Go-based native library.
+## Concurrency
 
-## Testing
+Calls never block the UI thread.
 
-```sh
-unzip assets/linux/libXray.zip -d /tmp/libxray
-LIBXRAY_PATH=/tmp/libxray/libXray.so flutter test
-```
+- `run`, `stop`, `isRunning`, `test`, `pingBatch` and `resetConnections` run one
+  at a time, in order.
+- Other methods run in parallel.
+- `test` and `pingBatch` fail while Xray is running in the same process.
+
+## Supported Platforms
+
+  | Platform | Support |
+  |----------|---------|
+  | Android  |   ✅    |
+  | Windows  |   ✅    |
+  | Linux    |   ✅    |
+  | macOS    |   🚧    |
+  | iOS      |   🚧    |
+
+Android requires API 24 or newer. Windows and Linux support x64 only.
 
 ## License
 
-MIT
+MIT License.
