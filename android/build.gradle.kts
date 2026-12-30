@@ -54,5 +54,5 @@ kotlin {
 
 dependencies {
     // libXray from Maven Central
-    implementation("io.github.toolshubofficial:libxray:26.6.27")
+    implementation("io.github.toolshubofficial:libxray:26.12.22")
 }
