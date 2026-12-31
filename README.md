@@ -23,15 +23,10 @@ import 'package:flutter_xray/xray.dart';
 
 This import exposes `Xray`, `XrayException` and the result models.
 
-## Initialize
-
-> **Note**
->
-> `Xray.instance.init()` is **optional** on all platforms. It loads the native
-> library and returns the Xray version, so you can detect problems early.
+## Get Version
 
 ``` dart
-final version = await Xray.instance.init();
+final version = await Xray.instance.version();
 ```
 
 ## Basic Example
@@ -71,7 +66,6 @@ Every API returns its data directly. When a call fails, it throws
 
   | Method                            |  Description                            |
   |-----------------------------------|-----------------------------------------|
-  | `init()`                          | Initializes the native library.         |
   | `version()`                       | Returns the Xray version.               |
   | `run()`                           | Runs Xray using a JSON configuration.   |
   | `stop()`                          | Stops Xray.                             |
@@ -135,7 +129,7 @@ Calls never block the UI thread.
   | macOS    |   🚧    |
   | iOS      |   🚧    |
 
-Android requires API 24 or newer. Windows and Linux support x64 only.
+Android requires API 24 or newer.
 
 ## License
 
