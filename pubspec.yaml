@@ -25,6 +25,8 @@ ffigen:
   name: LibXrayBindings
   description: Auto-generated FFI bindings for libXray.
   output: lib/src/gen/libxray_generated_bindings.dart
+  ffi-native:
+    asset-id: package:flutter_xray/src/gen/libxray_generated_bindings.dart
   headers:
     entry-points:
       - libXray/windows_dll/libXray.h

@@ -1,5 +1,4 @@
 import 'dart:ffi';
-import 'dart:io';
 import 'dart:isolate';
 
 import 'package:ffi/ffi.dart';
@@ -12,40 +11,30 @@ import 'xray_transport.dart';
 ///
 /// All isolates share the same loaded library, and therefore one Go runtime.
 class FfiTransport implements XrayTransport {
-  FfiTransport({this.libraryPath});
-
-  /// Overrides the bundled library, e.g. for `flutter test` on the host.
-  String? libraryPath;
-
-  static String get defaultLibraryName {
-    if (Platform.isWindows) return 'libXray.dll';
-    if (Platform.isLinux) return 'libXray.so';
-    throw UnsupportedError(
-      'libXray is not bundled for ${Platform.operatingSystem}',
-    );
-  }
+  const FfiTransport();
 
   @override
   Future<String> invoke(String requestJson, {required bool exclusive}) =>
-      _invokeInBackground(libraryPath ?? defaultLibraryName, requestJson);
+      _invokeInBackground(requestJson);
 }
 
-// Top-level on purpose: the isolate closure must capture only these strings.
-Future<String> _invokeInBackground(String library, String request) =>
-    Isolate.run(() => _invokeNative(library, request));
+Future<String> _invokeInBackground(String request) =>
+    Isolate.run(() => _invokeNative(request));
 
-String _invokeNative(String library, String request) {
-  final bindings = LibXrayBindings(DynamicLibrary.open(library));
+String _invokeNative(String request) {
   final input = request.toNativeUtf8();
+
   try {
-    final output = bindings.CGoInvoke(input.cast<Char>());
+    final output = CGoInvoke(input.cast<Char>());
+
     if (output == nullptr) {
       throw const XrayException('invoke', 'libXray returned no response');
     }
+
     try {
       return output.cast<Utf8>().toDartString();
     } finally {
-      bindings.CGoFree(output);
+      CGoFree(output);
     }
   } finally {
     malloc.free(input);

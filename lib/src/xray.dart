@@ -15,16 +15,6 @@ class Xray extends XrayClient {
 
   static final Xray instance = Xray._(_platformTransport());
 
-  /// Loads and checks the native library; calling it is optional.
-  /// [libraryPath] replaces the bundled desktop library.
-  Future<String> init({String? libraryPath}) {
-    final current = transport;
-    if (current is FfiTransport && libraryPath != null) {
-      current.libraryPath = libraryPath;
-    }
-    return version();
-  }
-
   static XrayTransport _platformTransport() =>
       Platform.isAndroid ? const MethodChannelTransport() : FfiTransport();
 }
