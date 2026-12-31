@@ -11,6 +11,9 @@ dependencies:
   flutter:
     sdk: flutter
   ffi: ^2.2.0
+  hooks: ^2.2.0
+  code_assets: ^2.2.0
+  archive: ^4.8.3
 
 dev_dependencies:
   flutter_test:
